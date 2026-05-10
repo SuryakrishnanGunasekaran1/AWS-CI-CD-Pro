@@ -1,0 +1,59 @@
+version: 0.2
+
+# AWS CodeBuild — Build Specification File
+# This file defines how CodeBuild installs, tests, and packages your app.
+
+env:
+  variables:
+    NODE_ENV: "production"
+    APP_VERSION: "1.0.0"
+
+phases:
+
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - echo "==============================="
+      - echo "  Installing dependencies..."
+      - echo "==============================="
+      - npm install
+
+  pre_build:
+    commands:
+      - echo "==============================="
+      - echo "  Running tests..."
+      - echo "==============================="
+      - npm test
+      - echo "All tests passed!"
+
+  build:
+    commands:
+      - echo "==============================="
+      - echo "  Build started on $(date)"
+      - echo "==============================="
+      - npm run build
+      - echo "Build completed successfully!"
+
+  post_build:
+    commands:
+      - echo "==============================="
+      - echo "  Build finished on $(date)"
+      - echo "  Packaging artifact for deploy"
+      - echo "==============================="
+
+# What to include in the deployment artifact
+artifacts:
+  files:
+    - "src/**/*"
+    - "public/**/*"
+    - "scripts/**/*"
+    - "package.json"
+    - "package-lock.json"
+    - "appspec.yml"
+  discard-paths: no
+
+# Cache node_modules to speed up future builds
+cache:
+  paths:
+    - "node_modules/**/*"

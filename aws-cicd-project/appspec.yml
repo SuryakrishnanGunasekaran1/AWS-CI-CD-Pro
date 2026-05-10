@@ -1,0 +1,34 @@
+version: 0.0
+os: linux
+
+# AWS CodeDeploy — Application Specification File
+# This file tells CodeDeploy how to deploy the app onto your EC2 instance.
+
+files:
+  - source: /
+    destination: /home/ec2-user/app
+
+hooks:
+  # Stop the existing app before deploying new version
+  ApplicationStop:
+    - location: scripts/stop_server.sh
+      timeout: 30
+      runas: ec2-user
+
+  # Install dependencies on the EC2 instance
+  BeforeInstall:
+    - location: scripts/before_install.sh
+      timeout: 120
+      runas: root
+
+  # Start the new version of the app
+  ApplicationStart:
+    - location: scripts/start_server.sh
+      timeout: 60
+      runas: ec2-user
+
+  # Verify the deployment was successful
+  ValidateService:
+    - location: scripts/validate_service.sh
+      timeout: 30
+      runas: ec2-user
